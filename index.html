@@ -63,6 +63,8 @@
   --red-hover: #b91c1c;
   --red-soft: #fee2e2;
   --red-text: #991b1b;
+  --disabled-bg: #e2e8f0;
+  --disabled-text: #64748b;
   --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
   --radius: 14px;
   --radius-sm: 10px;
@@ -93,6 +95,8 @@
   --red-hover: #dc2626;
   --red-soft: rgba(239, 68, 68, 0.16);
   --red-text: #fca5a5;
+  --disabled-bg: #1e293b;
+  --disabled-text: #64748b;
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
@@ -121,6 +125,8 @@
   --red-hover: #962d22;
   --red-soft: #fae1de;
   --red-text: #8e271d;
+  --disabled-bg: #e7ddd0;
+  --disabled-text: #8c7b6b;
 }
 
 [data-theme="rose"] {
@@ -148,6 +154,8 @@
   --red-hover: #be123c;
   --red-soft: #ffe4e6;
   --red-text: #9f1239;
+  --disabled-bg: #f3e4ec;
+  --disabled-text: #9e7488;
 }
 
 [data-theme="halloween"] {
@@ -175,6 +183,8 @@
   --red-hover: #ef4444;
   --red-soft: rgba(248, 113, 113, 0.16);
   --red-text: #fca5a5;
+  --disabled-bg: #2a2238;
+  --disabled-text: #746689;
   --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
@@ -203,6 +213,8 @@
   --red-hover: #b91c1c;
   --red-soft: #fee2e2;
   --red-text: #991b1b;
+  --disabled-bg: #dfece3;
+  --disabled-text: #6a8574;
 }
 
 [data-theme="fall"] {
@@ -230,6 +242,8 @@
   --red-hover: #991b1b;
   --red-soft: #fee2e2;
   --red-text: #991b1b;
+  --disabled-bg: #efe2d4;
+  --disabled-text: #94765e;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -723,12 +737,18 @@ html, body {
 .tier-col-headers {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 6px;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-muted);
   text-align: center;
+}
+.tier-col-headers.with-cap {
+  grid-template-columns: 1fr 1fr 54px;
+}
+.tier-col-headers.single-with-cap {
+  grid-template-columns: 1fr 54px;
 }
 .tier-list {
   display: flex;
@@ -739,10 +759,17 @@ html, body {
 .tier-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
+  align-items: stretch;
+}
+.tier-row.with-cap {
+  grid-template-columns: 1fr 1fr 54px;
 }
 .tier-row.single-col {
   grid-template-columns: 1fr;
+}
+.tier-row.single-with-cap {
+  grid-template-columns: 1fr 54px;
 }
 .tier-btn {
   min-height: 52px;
@@ -754,24 +781,57 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: transform 0.06s, filter 0.12s;
+  gap: 5px;
+  padding: 6px 8px;
+  transition: transform 0.06s, filter 0.12s, background 0.15s;
 }
-.tier-btn:active { transform: scale(0.97); }
+.tier-btn:active:not(:disabled) { transform: scale(0.97); }
 .tier-full {
   background: var(--green);
   color: #fff;
 }
-.tier-full:hover { background: var(--green-hover); }
+.tier-full:hover:not(:disabled) { background: var(--green-hover); }
 .tier-half {
   background: var(--amber);
   color: #fff;
 }
-.tier-half:hover { background: var(--amber-hover); }
+.tier-half:hover:not(:disabled) { background: var(--amber-hover); }
+.tier-miss-cell {
+  background: var(--red-soft);
+  color: var(--red-text);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+}
+.tier-miss-cell:hover:not(:disabled) {
+  border-color: var(--red);
+}
+.tier-count-pill {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
 .tier-sub {
   font-size: 12px;
   font-weight: 600;
   opacity: 0.9;
+}
+
+/* Completed / Greyed-out Denomination Row */
+.tier-row.completed .tier-btn {
+  background: var(--disabled-bg) !important;
+  color: var(--disabled-text) !important;
+  border: 1px solid var(--border) !important;
+  cursor: not-allowed;
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.tier-row.completed .tier-miss-cell {
+  text-decoration: none;
+  opacity: 0.8;
 }
 
 .pad-secondary {
@@ -1245,9 +1305,10 @@ kbd {
     {
       id: 'madmartigan',
       name: "Madmartigan's Music Trivia",
-      desc: 'Jeopardy style · $100–$500 · Song = 100%, Artist only = 50% · 25 Qs',
+      desc: 'Jeopardy style · $200–$1,000 · Song 100%, Artist 50% · 5 per tier (25 Qs)',
       scoringMode: 'points',
-      tiers: [100, 200, 300, 400, 500],
+      tiers: [200, 400, 600, 800, 1000],
+      maxPerTier: 5,
       currency: true,
       allowHalf: true,
       halfLabel: 'Artist',
@@ -1264,6 +1325,7 @@ kbd {
       desc: '50 Questions · 5 Rounds of 10 · 1 pt each',
       scoringMode: 'simple',
       pointsPerCorrect: 1,
+      maxPerTier: 0,
       currency: false,
       allowHalf: false,
       totalQuestions: 50,
@@ -1278,6 +1340,7 @@ kbd {
       desc: '100 Questions · 1 pt each + Bonus button',
       scoringMode: 'simple',
       pointsPerCorrect: 1,
+      maxPerTier: 0,
       currency: false,
       allowHalf: false,
       totalQuestions: 100,
@@ -1292,6 +1355,7 @@ kbd {
       desc: 'Open-ended · 1 pt each · Tap Next Round between rounds',
       scoringMode: 'simple',
       pointsPerCorrect: 1,
+      maxPerTier: 0,
       currency: false,
       allowHalf: false,
       totalQuestions: 0,
@@ -1306,7 +1370,8 @@ kbd {
       desc: 'Set your own scoring style, point tiers, questions & rounds',
       scoringMode: 'simple',
       pointsPerCorrect: 1,
-      tiers: [100, 200, 300, 400, 500],
+      tiers: [200, 400, 600, 800, 1000],
+      maxPerTier: 0,
       currency: false,
       allowHalf: false,
       halfLabel: 'Half',
@@ -1566,7 +1631,8 @@ kbd {
       teamName: 'Glenn & Cindy',
       scoringMode: p.scoringMode || 'simple',
       pointsPerCorrect: p.pointsPerCorrect || 1,
-      tiersText: (p.tiers || [100, 200, 300, 400, 500]).join(', '),
+      tiersText: (p.tiers || [200, 400, 600, 800, 1000]).join(', '),
+      maxPerTier: p.maxPerTier != null ? Number(p.maxPerTier) : 0,
       currency: !!p.currency,
       allowHalf: p.allowHalf !== undefined ? !!p.allowHalf : (p.scoringMode === 'points'),
       fullLabel: p.fullLabel || 'Song',
@@ -1583,7 +1649,7 @@ kbd {
       .split(/[\s,]+/)
       .map(s => Number(s.replace(/[^0-9.-]/g, '')))
       .filter(n => Number.isFinite(n) && n > 0);
-    return nums.length ? nums.slice(0, 8) : [100, 200, 300, 400, 500];
+    return nums.length ? nums.slice(0, 8) : [200, 400, 600, 800, 1000];
   }
 
   // Render Play View
@@ -1648,12 +1714,16 @@ kbd {
           ${d.scoringMode === 'points' ? `
             <div class="field">
               <label for="setup-tiers">Point Values (comma-separated)</label>
-              <input type="text" id="setup-tiers" class="input" value="${esc(d.tiersText)}" placeholder="100, 200, 300, 400, 500">
+              <input type="text" id="setup-tiers" class="input" value="${esc(d.tiersText)}" placeholder="200, 400, 600, 800, 1000">
               <div class="pill-row" style="margin-top:8px;">
-                <button type="button" class="pill" data-quick-tiers="100, 200, 300, 400, 500">$100–$500</button>
                 <button type="button" class="pill" data-quick-tiers="200, 400, 600, 800, 1000">$200–$1,000</button>
+                <button type="button" class="pill" data-quick-tiers="100, 200, 300, 400, 500">$100–$500</button>
                 <button type="button" class="pill" data-quick-tiers="1, 2, 3, 4, 5">1–5 pts</button>
               </div>
+            </div>
+            <div class="field">
+              <label for="setup-max-tier">Max per Denomination (grey out when reached; 0 = no limit)</label>
+              <input type="number" id="setup-max-tier" class="input" min="0" max="50" value="${Number(d.maxPerTier) || 0}">
             </div>
             <div class="toggle-row">
               <span>Show $ sign (Dollar values)</span>
@@ -1719,6 +1789,7 @@ kbd {
       const rmEl = document.getElementById('setup-round-mode');
       const qprEl = document.getElementById('setup-qpr');
       const tiersEl = document.getElementById('setup-tiers');
+      const maxTierEl = document.getElementById('setup-max-tier');
       const curEl = document.getElementById('setup-currency');
       const halfEl = document.getElementById('setup-half');
       const bonusEl = document.getElementById('setup-bonus');
@@ -1728,6 +1799,7 @@ kbd {
       if (rmEl) d.roundMode = rmEl.value;
       if (qprEl) d.questionsPerRound = Math.max(1, Math.min(100, parseInt(qprEl.value, 10) || 10));
       if (tiersEl) d.tiersText = tiersEl.value;
+      if (maxTierEl) d.maxPerTier = Math.max(0, Math.min(50, parseInt(maxTierEl.value, 10) || 0));
       if (curEl) d.currency = curEl.checked;
       if (halfEl) d.allowHalf = halfEl.checked;
       if (bonusEl) d.allowBonus = bonusEl.checked;
@@ -1777,7 +1849,7 @@ kbd {
       const name = (d.showName || '').trim() || 'My Trivia Show';
       const tiers = parseTiers(d.tiersText);
       const desc = d.scoringMode === 'points'
-        ? `${d.currency ? '$' : ''}${tiers[0]}–${d.currency ? '$' : ''}${tiers[tiers.length-1]} · ${d.totalQuestions ? d.totalQuestions + ' Qs' : 'Open-ended'}`
+        ? `${d.currency ? '$' : ''}${tiers[0]}–${d.currency ? '$' : ''}${tiers[tiers.length-1]}${d.maxPerTier ? ' · ' + d.maxPerTier + '/tier' : ''} · ${d.totalQuestions ? d.totalQuestions + ' Qs' : 'Open-ended'}`
         : `Yes/No · ${d.totalQuestions ? d.totalQuestions + ' Qs' : 'Open-ended'}`;
       const newPreset = {
         id: 'custom-' + Date.now(),
@@ -1786,6 +1858,7 @@ kbd {
         scoringMode: d.scoringMode,
         pointsPerCorrect: 1,
         tiers,
+        maxPerTier: Number(d.maxPerTier) || 0,
         currency: d.currency,
         allowHalf: d.allowHalf,
         fullLabel: d.fullLabel || 'Song',
@@ -1815,6 +1888,7 @@ kbd {
       scoringMode: d.scoringMode,
       pointsPerCorrect: 1,
       tiers: parseTiers(d.tiersText),
+      maxPerTier: Number(d.maxPerTier) || 0,
       currency: !!d.currency,
       allowHalf: !!d.allowHalf,
       fullLabel: d.fullLabel || 'Song',
@@ -1828,6 +1902,20 @@ kbd {
     };
     saveActive();
     renderPlay();
+  }
+
+  // Count how many times each denomination (baseValue) has been used in non-bonus entries
+  function getTierCounts(game) {
+    const counts = {};
+    if (!game || !Array.isArray(game.log)) return counts;
+    for (const item of game.log) {
+      if (item.outcome === 'bonus') continue;
+      const base = Number(item.baseValue) || 0;
+      if (base > 0) {
+        counts[base] = (counts[base] || 0) + 1;
+      }
+    }
+    return counts;
   }
 
   // Stats computation for active or saved game
@@ -1877,8 +1965,19 @@ kbd {
 
   function recordEntry(outcome, points, baseValue, note) {
     if (!activeGame) return;
-    const stats = computeStats(activeGame);
     const isBonus = outcome === 'bonus';
+    const base = Number(baseValue) || 0;
+
+    // Enforce per-denomination cap if active
+    if (!isBonus && activeGame.scoringMode === 'points' && activeGame.maxPerTier > 0 && base > 0) {
+      const counts = getTierCounts(activeGame);
+      if ((counts[base] || 0) >= activeGame.maxPerTier) {
+        showToast(`${formatScore(base, activeGame.currency)} is complete (${activeGame.maxPerTier}/${activeGame.maxPerTier})`);
+        return;
+      }
+    }
+
+    const stats = computeStats(activeGame);
     const qNum = isBonus ? stats.qAnswered : stats.qAnswered + 1;
     const round = getCurrentRound(activeGame, isBonus ? Math.max(1, stats.qAnswered) : qNum);
 
@@ -1888,7 +1987,7 @@ kbd {
       round,
       outcome,
       points: Number(points) || 0,
-      baseValue: Number(baseValue) || 0,
+      baseValue: base,
       note: note || ''
     });
     saveActive();
@@ -1937,7 +2036,9 @@ kbd {
           if (item.outcome === 'bonus') label = item.note || 'Bonus';
           else if (item.outcome === 'full') label = g.scoringMode === 'points' ? (g.fullLabel || 'Song') + ' (Full)' : 'Correct';
           else if (item.outcome === 'half') label = (g.halfLabel || 'Artist') + ' Only (50%)';
-          else label = 'Missed';
+          else label = (g.scoringMode === 'points' && item.baseValue > 0)
+            ? `Missed (${formatScore(item.baseValue, g.currency)})`
+            : 'Missed';
           if (item.note && item.outcome !== 'bonus') label += ' · ' + item.note;
           if (g.roundMode !== 'none') label = `R${item.round} · ` + label;
           const ptsTxt = item.points > 0 ? '+' + formatScore(item.points, g.currency) : formatScore(0, g.currency);
@@ -2025,12 +2126,13 @@ kbd {
     // Wire scoring buttons
     container.querySelectorAll('[data-score-action]').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.disabled) return;
         const act = btn.dataset.scoreAction;
         const pts = Number(btn.dataset.pts || 0);
         const base = Number(btn.dataset.base || 0);
         if (act === 'full') recordEntry('full', pts, base);
         else if (act === 'half') recordEntry('half', pts, base);
-        else if (act === 'miss') recordEntry('miss', 0, 0);
+        else if (act === 'miss') recordEntry('miss', 0, base);
         else if (act === 'bonus') recordEntry('bonus', pts || 1, pts || 1, 'Bonus');
       });
     });
@@ -2068,31 +2170,50 @@ kbd {
   }
 
   function renderPointsPad(g, nextQ) {
-    const tiers = g.tiers && g.tiers.length ? g.tiers : [100, 200, 300, 400, 500];
+    const tiers = g.tiers && g.tiers.length ? g.tiers : [200, 400, 600, 800, 1000];
     const fullLbl = esc(g.fullLabel || 'Song');
     const halfLbl = esc(g.halfLabel || 'Artist');
+    const maxPerTier = Number(g.maxPerTier) || 0;
+    const tierCounts = getTierCounts(g);
+
+    const headerClass = maxPerTier > 0
+      ? (g.allowHalf ? 'with-cap' : 'single-with-cap')
+      : '';
+    const rowBaseClass = maxPerTier > 0
+      ? (g.allowHalf ? 'with-cap' : 'single-with-cap')
+      : (g.allowHalf ? '' : 'single-col');
+
     return `
       <div class="pad-header">
         <span>Question ${nextQ} — Tap amount won</span>
         <span>${g.allowHalf ? `${fullLbl} 100% · ${halfLbl} 50%` : 'Full points'}</span>
       </div>
-      ${g.allowHalf ? `
-        <div class="tier-col-headers">
+      ${(g.allowHalf || maxPerTier > 0) ? `
+        <div class="tier-col-headers ${headerClass}">
           <div>${fullLbl} (Full)</div>
-          <div>${halfLbl} Only (50%)</div>
+          ${g.allowHalf ? `<div>${halfLbl} Only (50%)</div>` : ''}
+          ${maxPerTier > 0 ? `<div>Miss</div>` : ''}
         </div>
       ` : ''}
       <div class="tier-list">
         ${tiers.map(val => {
           const halfVal = val / 2;
+          const used = tierCounts[val] || 0;
+          const isDone = maxPerTier > 0 && used >= maxPerTier;
           return `
-            <div class="tier-row ${g.allowHalf ? '' : 'single-col'}">
-              <button type="button" class="tier-btn tier-full" data-score-action="full" data-pts="${val}" data-base="${val}">
+            <div class="tier-row ${rowBaseClass} ${isDone ? 'completed' : ''}">
+              <button type="button" class="tier-btn tier-full" data-score-action="full" data-pts="${val}" data-base="${val}" ${isDone ? 'disabled' : ''}>
                 +${esc(formatScore(val, g.currency))}
               </button>
               ${g.allowHalf ? `
-                <button type="button" class="tier-btn tier-half" data-score-action="half" data-pts="${halfVal}" data-base="${val}">
+                <button type="button" class="tier-btn tier-half" data-score-action="half" data-pts="${halfVal}" data-base="${val}" ${isDone ? 'disabled' : ''}>
                   +${esc(formatScore(halfVal, g.currency))} <span class="tier-sub">(50%)</span>
+                </button>
+              ` : ''}
+              ${maxPerTier > 0 ? `
+                <button type="button" class="tier-btn tier-miss-cell" data-score-action="miss" data-pts="0" data-base="${val}" ${isDone ? 'disabled' : ''} title="${isDone ? 'Denomination complete' : 'Miss ' + formatScore(val, g.currency)}">
+                  <span>${isDone ? '✓' : '✕'}</span>
+                  <span class="tier-count-pill">${used}/${maxPerTier}</span>
                 </button>
               ` : ''}
             </div>
@@ -2100,7 +2221,7 @@ kbd {
         }).join('')}
       </div>
       <div class="pad-secondary">
-        <button type="button" class="btn btn-soft-red" data-score-action="miss" data-pts="0" style="min-height:48px;font-size:15px;">✕ Miss (${esc(formatScore(0, g.currency))})</button>
+        <button type="button" class="btn btn-soft-red" data-score-action="miss" data-pts="0" data-base="0" style="min-height:48px;font-size:15px;">✕ Miss (${esc(formatScore(0, g.currency))})</button>
         <button type="button" class="btn" id="btn-custom-pts" style="min-height:48px;">★ Custom / Bonus</button>
       </div>
       ${g.roundMode === 'manual' ? `
@@ -2140,7 +2261,7 @@ kbd {
     const isBonus = document.getElementById('custom-pts-bonus').checked;
     if (!Number.isFinite(val)) return;
     closeAllModals();
-    recordEntry(isBonus ? 'bonus' : (val > 0 ? 'full' : 'miss'), val, Math.abs(val), note);
+    recordEntry(isBonus ? 'bonus' : (val > 0 ? 'full' : 'miss'), val, isBonus ? Math.abs(val) : 0, note);
   });
 
   // Edit Question Modal
@@ -2418,7 +2539,7 @@ kbd {
   document.getElementById('btn-backup').addEventListener('click', () => {
     const payload = {
       appId: APP_ID,
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       activeGame,
       history: historyList,
@@ -2496,7 +2617,7 @@ kbd {
         if (k === 'y' || e.key === 'Enter') { e.preventDefault(); recordEntry('full', 1, 1); return; }
         if (k === 'b' && activeGame.allowBonus) { e.preventDefault(); recordEntry('bonus', 1, 1, 'Bonus'); return; }
       } else if (activeGame.scoringMode === 'points') {
-        const tiers = activeGame.tiers || [100, 200, 300, 400, 500];
+        const tiers = activeGame.tiers || [200, 400, 600, 800, 1000];
         const numIdx = ['1','2','3','4','5'].indexOf(e.key);
         if (numIdx !== -1 && tiers[numIdx] != null) {
           e.preventDefault();
